@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Crea cuadros de eliminatorias, organiza participantes y registra resultados.">
+<meta name="theme-color" content="#0e6b57">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Eliminatorias">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>Cuadro de eliminatorias</title>
+<style>
+:root{--bg:#eef1ee;--surf:#fff;--ink:#16252d;--mute:#667780;--line:#cfd8d6;--acc:#0e6b57;--accfg:#fff;--warn:#b3261e;--win:#e1f1ea;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a1e;--surf:#18262c;--ink:#e6eeec;--mute:#8fa3a8;--line:#2b3d44;--acc:#4fc3a1;--accfg:#06241c;--warn:#ff8a80;--win:#1d3a31;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101a1e;--surf:#18262c;--ink:#e6eeec;--mute:#8fa3a8;--line:#2b3d44;--acc:#4fc3a1;--accfg:#06241c;--warn:#ff8a80;--win:#1d3a31;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif}
+header{max-width:1200px;margin:0 auto;padding:20px 16px 8px}
+#tt{font:700 26px/1.2 inherit;letter-spacing:-.01em;border:0;border-bottom:2px solid transparent;background:none;color:var(--ink);width:100%;padding:2px 0}
+#tt:hover,#tt:focus{border-bottom-color:var(--line);outline:0}
+nav{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+nav button{background:none;border:1px solid var(--line);color:var(--mute);padding:8px 14px;border-radius:999px;font:inherit;cursor:pointer}
+nav button.on{background:var(--acc);border-color:var(--acc);color:var(--accfg);font-weight:600}
+main{max-width:1200px;margin:0 auto;padding:8px 16px 40px}
+h2{font-size:20px;margin:16px 0 8px}h2 small{color:var(--mute);font-weight:400;margin-left:6px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);color:var(--accfg);border:0;padding:10px 18px;border-radius:8px;font-weight:600}
+.bar button,.act button,.sec{background:var(--surf);color:var(--ink);border:1px solid var(--line);padding:8px 14px;border-radius:8px}
+.add{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.add input{flex:1;min-width:180px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surf);color:var(--ink);font:inherit}
+.list{list-style:none;padding:0;margin:0 0 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.list li{display:flex;align-items:center;gap:10px;background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.list li.empty{grid-column:1/-1;color:var(--mute);border-style:dashed}
+.x{margin-left:auto;background:none;border:0;color:var(--mute);font-size:20px;line-height:1}
+.note,.hint,.muted{color:var(--mute)}
+.bar{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+.pool{min-height:56px;display:flex;flex-direction:column;gap:8px;padding:10px;border:2px dashed var(--line);border-radius:10px;margin-bottom:16px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);max-height:38vh;overflow:auto}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gl{color:var(--mute);font-size:13px;min-width:92px}
+.chip{display:inline-flex;align-items:center;background:var(--surf);border:1px solid var(--line);padding:6px 12px;border-radius:999px;cursor:grab;user-select:none;touch-action:manipulation}
+.chip.tok{border-style:dashed;font-style:italic}
+.chip.sel{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+.vs{text-align:center;color:var(--mute);font-size:13px}
+.slot{min-height:46px;border:2px dashed var(--line);border-radius:8px;padding:4px;display:flex;align-items:center}
+.slot.over,.pool.over{border-color:var(--acc);background:var(--win)}
+.err{color:var(--warn);min-height:1.4em;margin:4px 0}
+.rounds{display:flex;gap:18px;overflow-x:auto;padding-bottom:12px;max-width:100%}
+.rd{display:flex;flex-direction:column;justify-content:space-around;gap:12px;min-width:240px}
+.rd h3{font-size:15px;margin:0;text-align:center;color:var(--mute)}
+.mc{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:6px;display:grid;gap:4px}
+.mh{display:flex;gap:6px;align-items:center}
+.mn{flex:1;min-width:0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:600 15px inherit;padding:4px 2px}
+.row{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;border-left:4px solid transparent}
+.row .n{flex:1;overflow-wrap:anywhere}
+.row.win{background:var(--win);border-left-color:var(--acc);font-weight:600}
+.row.out{opacity:.45;text-decoration:line-through}
+.row.tbd .n{color:var(--mute);font-style:italic}
+.row input{width:56px;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--surf);color:var(--ink);font:inherit;text-align:center}
+.act{display:flex;gap:6px;padding:4px 2px 2px}
+.act button{padding:4px 10px;font-size:14px}
+.mc .err{font-size:13px;margin:0 4px}
+.champ{background:var(--acc);color:var(--accfg);border-radius:12px;padding:12px 20px;margin:8px 0;font-size:20px;font-weight:700}
+.st{margin-left:auto;border-radius:999px;padding:8px 16px}
+.clr{background:none;border:1px solid var(--warn);color:var(--warn);padding:8px 14px;border-radius:999px}
+.confirm{border:2px solid var(--warn);border-radius:10px;padding:12px;margin:10px 0;background:var(--surf)}
+.confirm p{margin:0 0 8px}.danger{background:var(--warn)!important;color:#fff!important;border-color:var(--warn)!important}
+@media (max-width:720px){
+header{padding:14px 12px 6px}main{padding:6px 12px 32px}
+#tt{font-size:22px}
+nav button{flex:1;padding:10px 8px}
+.rounds{flex-direction:column;overflow:visible;gap:14px}
+.rd{min-width:0;justify-content:flex-start}
+.rd h3{text-align:left;font-size:16px;color:var(--ink)}
+.pool{max-height:30vh;padding:8px}
+.chip{padding:9px 14px}
+.slot{min-height:52px}
+.bar{gap:6px}.bar button,.act button,.sec,.pri{padding:11px 14px}.bar button{flex:1 1 auto}
+.row input,.mn,.add input{font-size:16px}
+.row input{width:64px;padding:8px}
+.list{grid-template-columns:1fr}
+.x{padding:6px 10px}
+.gl{min-width:100%}
+.champ{font-size:18px}
+}
+</style></head><body>
+<header><input id="tt" aria-label="Nombre del campeonato" maxlength="60">
+<nav><button data-s="0">1. Participantes</button><button data-s="1">2. Cuadro</button><button class="pri st" data-a="start" id="st" hidden>Empezar campeonato</button><button class="clr" data-a="clr">Limpiar campeonato</button></nav></header>
+<main id="v"></main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,8);
+function load(){try{return JSON.parse(localStorage.getItem('elim2'))}catch(e){return null}}
+function save(){try{localStorage.setItem('elim2',JSON.stringify(S))}catch(e){}}
+let S=load()||{name:'Cuadro de eliminatorias',parts:[],ms:[],n:0,started:false,step:0};
+let drag=null,sel=[],msg='',askClear=false;
+const P=id=>S.parts.find(p=>p.id===id),M=id=>S.ms.find(m=>m.id===id),kid=k=>k.slice(2);
+const mkM=name=>({id:'m'+(++S.n),name:name||'',auto:!name,a:null,b:null,sa:'',sb:''});
+function lab(k){const t=k[0],id=kid(k);if(t==='p'){const p=P(id);return p?p.n:'?'}const m=M(id);return(t==='w'?'Ganador de ':'Perdedor de ')+(m?m.name:'?')}
+function res(k){if(!k)return null;const id=kid(k);if(k[0]==='p')return P(id)?id:null;const m=M(id);return m?(k[0]==='w'?m.w:m.l):null}
+const dep=(m,s=0)=>s>40?0:Math.max(0,...[m.a,m.b].map(k=>{const x=k&&k[0]!=='p'&&M(kid(k));return x?1+dep(x,s+1):0}));
+function dependsOn(x,t,s=0){const m=M(x);return s<40&&!!m&&[m.a,m.b].some(q=>q&&q[0]!=='p'&&(kid(q)===t||dependsOn(kid(q),t,s+1)))}
+const bad=(k,mid)=>k&&k[0]!=='p'&&(kid(k)===mid||dependsOn(kid(k),mid));
+function findKey(k){for(const m of S.ms)for(const s of['a','b'])if(m[s]===k)return{m,s};return null}
+function put(k,tg){const f=findKey(k);
+ if(tg==='pool'){if(f)f.m[f.s]=null;return}
+ const[mid,sd]=tg.split('.'),m=M(mid),occ=m[sd];
+ if(bad(k,mid)||(f&&bad(occ,f.m.id))){msg='Eso crearía un bucle: un cruce no puede depender de sí mismo.';return}
+ if(f)f.m[f.s]=occ;m[sd]=k}
+function calc(){S.ms.forEach((m,i)=>{if(m.auto===undefined)m.auto=/^Cruce \d+$/.test(m.name);if(m.auto)m.name='Cruce '+(i+1)});[...S.ms].sort((x,y)=>dep(x)-dep(y)).forEach(m=>{
+ m.ra=res(m.a);m.rb=res(m.b);m.w=m.l=null;
+ const key=m.ra+'|'+m.rb;if(m.k&&m.k!==key){m.sa='';m.sb='';m.k=''}
+ if(!m.a||!m.b)m.w=m.ra||m.rb;
+ else if(m.ra&&m.rb&&m.sa!==''&&m.sb!==''&&+m.sa!==+m.sb){m.w=+m.sa>+m.sb?m.ra:m.rb;m.l=m.w===m.ra?m.rb:m.ra}})}
+const chip=k=>`<span class="chip ${k[0]!=='p'?'tok':''} ${sel.includes(k)?'sel':''}" tabindex="0" draggable="true" data-k="${k}">${esc(lab(k))}</span>`;
+const dslot=(m,s)=>`<div class="slot" data-drop="${m.id}.${s}">${m[s]?chip(m[s]):'<span class="muted">Hueco libre</span>'}</div>`;
+const dCard=m=>`<div class="mc"><div class="mh"><input class="mn" data-mid="${m.id}" value="${esc(m.name)}" aria-label="Nombre del cruce" maxlength="30"><button class="x" data-a="dm" data-id="${m.id}" aria-label="Quitar ${esc(m.name)}">×</button></div>${dslot(m,'a')}<span class="vs">vs</span>${dslot(m,'b')}</div>`;
+function prow(m,s){const id=m['r'+s],k=m[s],cls=id?(m.w===id?'win':(m.w?'out':'')):'tbd',sc=m['s'+s];
+ const inp=id&&m.a&&m.b&&m.ra&&m.rb?`<input type="number" min="0" inputmode="numeric" aria-label="Resultado" data-side="${s}" value="${sc}">`:'';
+ return `<div class="row ${cls}"><span class="n">${id?esc(P(id).n):k?esc(lab(k)):'Pase libre'}</span>${inp}</div>`}
+const pCard=m=>`<div class="mc" data-mid="${m.id}"><div class="mh"><b>${esc(m.name)}</b></div>${prow(m,'a')}${prow(m,'b')}${m.a&&m.b&&m.ra&&m.rb&&(m.sa!==''||m.sb!=='')?`<div class="act"><button data-a="un">Borrar resultado</button></div>`:''}${m.err?`<p class="err">${m.err}</p>`:''}</div>`;
+function pool(){const ps=S.parts.filter(p=>!findKey('p:'+p.id)).map(p=>chip('p:'+p.id)),
+ ws=S.ms.filter(m=>!findKey('w:'+m.id)).map(m=>chip('w:'+m.id)),ls=S.ms.filter(m=>!findKey('l:'+m.id)).map(m=>chip('l:'+m.id));
+ const g=(t,a)=>a.length?`<div class="grp"><span class="gl">${t}</span>${a.join('')}</div>`:'';
+ return `<div class="pool" data-drop="pool">${g('Participantes',ps)+g('Ganadores',ws)+g('Perdedores',ls)||'<span class="muted">Todo colocado</span>'}</div>`}
+function v0(){const lock=S.started;
+ return `<section><h2>Participantes <small>${S.parts.length}</small></h2>
+ ${lock?'<p class="note">El campeonato está en marcha. Vuelve a diseñar el cuadro para cambiar la lista.</p>':`<div class="add"><input id="pn" placeholder="Nombre del participante" maxlength="40"><button class="pri" data-a="add">Añadir</button></div>`}
+ <ul class="list">${S.parts.map(p=>`<li>${esc(p.n)}${lock?'':`<button class="x" data-a="del" data-id="${p.id}" aria-label="Quitar ${esc(p.n)}">×</button>`}</li>`).join('')||'<li class="empty">Añade al menos 2 participantes.</li>'}</ul>
+ ${S.parts.length>=2?'<button class="pri" data-a="go1">Diseñar el cuadro</button>':''}</section>`}
+function v1(){if(S.parts.length<2)return `<section><h2>Cuadro</h2><p class="note">Añade al menos 2 participantes primero.</p></section>`;
+ const mx=Math.max(0,...S.ms.map(m=>dep(m)));
+ const board=S.ms.length?`<div class="rounds">${Array.from({length:mx+1},(_,d)=>`<div class="rd"><h3>Fase ${d+1}</h3>${S.ms.filter(m=>dep(m)==d).map(S.started?pCard:dCard).join('')}</div>`).join('')}</div>`:'<p class="note">Aún no hay cruces. Añade uno o genera el cuadro automático.</p>';
+ if(S.started){const used=new Set(S.ms.flatMap(m=>[m.a,m.b]).filter(k=>k&&k[0]==='w').map(kid));
+  const fin=S.ms.filter(m=>!used.has(m.id)&&m.a&&m.b&&m.w);
+  return `<section>${fin.map(m=>`<div class="champ">${esc(m.name)}: ${esc(P(m.w).n)}</div>`).join('')}<div class="bar"><button data-a="redo">Volver a diseñar el cuadro</button></div>${board}</section>`}
+ return `<section><h2>Diseña el cuadro</h2><p class="hint">Para crear un cruce rápido, toca dos participantes y pulsa «Añadir cruce». También puedes arrastrarlos a los huecos (o tocar uno y luego el hueco). Para enlazar cruces, arrastra «Ganador de…» o «Perdedor de…» a otro cruce. Así puedes montar un cuadro por categorías, con varias finales, y ver desde el principio quién se cruzaría con quién.</p>
+ <div class="bar"><button data-a="addm">Añadir cruce</button><button data-a="auto">Generar cuadro automático</button><button data-a="empty">Vaciar cuadro</button></div>
+ <p class="err">${msg}</p>${pool()}${board}</section>`}
+function render(){calc();save();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',+b.dataset.s===S.step));$('#st').hidden=!(S.step===1&&!S.started&&S.parts.length>=2);
+ $('#v').innerHTML=(askClear?'<div class="confirm"><p>¿Borrar todo el campeonato? Se eliminarán los participantes, los cruces y los resultados. No se puede deshacer.</p><div class="bar"><button class="pri danger" data-a="clr-yes">Sí, borrar todo</button><button data-a="clr-no">Cancelar</button></div></div>':'')+[v0,v1][S.step]();msg=''}
+const rn=n=>n==2?'Semifinal':n==4?'Cuartos':n==8?'Octavos':'Ronda de '+n*2;
+function auto(){const ids=S.parts.map(p=>'p:'+p.id).sort(()=>Math.random()-.5);let n=2;while(n<ids.length)n*=2;
+ const h=n/2,sl=Array(n).fill(null);ids.forEach((k,i)=>{sl[i<h?2*i:2*(i-h)+1]=k});
+ S.ms=[];let prev=[];
+ for(let c=h,r=0;c>=1;c/=2,r++){const cur=[];for(let i=0;i<c;i++){const m=mkM(c==1?'Final':rn(c)+' '+(i+1));
+  if(r==0){m.a=sl[2*i];m.b=sl[2*i+1]}else{m.a='w:'+prev[2*i].id;m.b='w:'+prev[2*i+1].id}
+  cur.push(m);S.ms.push(m)}prev=cur}}
+function start(){const un=S.parts.filter(p=>!findKey('p:'+p.id)).length;
+ if(!S.ms.length)msg='Añade al menos un cruce.';
+ else if(un)msg=`Faltan ${un} participante${un>1?'s':''} por colocar.`;
+ else if(S.ms.some(m=>!m.a&&!m.b))msg='Hay un cruce vacío: colócale participantes o quítalo.';
+ else S.started=true;render()}
+function addPart(){const i=$('#pn'),n=i.value.trim();if(!n){i.focus();return}S.parts.push({id:uid(),n});render();$('#pn').focus()}
+function setScore(inp){const card=inp.closest('.mc'),m=M(card.dataset.mid),had=!!m.w;
+ m['s'+inp.dataset.side]=inp.value;m.k=m.ra+'|'+m.rb;m.err='';
+ const filled=m.sa!==''&&m.sb!=='';
+ if(filled&&+m.sa===+m.sb)m.err='No se permite empate: debe haber un ganador.';
+ if(had||filled||m.err)render()}
+function delMatch(id){S.ms=S.ms.filter(m=>m.id!==id);S.ms.forEach(m=>['a','b'].forEach(s=>{if(m[s]&&m[s][0]!=='p'&&kid(m[s])===id)m[s]=null}))}
+document.addEventListener('click',e=>{
+ const nb=e.target.closest('nav button[data-s]');if(nb){S.step=+nb.dataset.s;render();return}
+ const d=e.target.closest('[data-drop]'),c=e.target.closest('.chip');
+ if(sel.length===1&&d&&!e.target.closest('button')&&!(c&&d.dataset.drop==='pool')&&!(c&&c.dataset.k===sel[0])){put(sel[0],d.dataset.drop);sel=[];render();return}
+ if(c){const k=c.dataset.k;sel=sel.includes(k)?sel.filter(x=>x!==k):[...sel,k];render();return}
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='clr'){askClear=true;render();window.scrollTo(0,0)}
+ else if(a==='clr-no'){askClear=false;render()}
+ else if(a==='clr-yes'){S={name:'Cuadro de eliminatorias',parts:[],ms:[],n:0,started:false,step:0};sel=[];askClear=false;$('#tt').value=S.name;render()}
+ else if(a==='add')addPart();
+ else if(a==='del'){const k='p:'+b.dataset.id,f=findKey(k);if(f)f.m[f.s]=null;S.parts=S.parts.filter(p=>p.id!==b.dataset.id);render()}
+ else if(a==='go1'){S.step=1;render()}
+ else if(a==='addm'){const m=mkM();S.ms.push(m);if(sel.length>=2){sel.slice(0,2).forEach((k,i)=>{const f=findKey(k);if(f)f.m[f.s]=null;m[i?'b':'a']=k});sel=[]}render()}
+ else if(a==='dm'){delMatch(b.dataset.id);render()}
+ else if(a==='auto'){auto();render()}
+ else if(a==='empty'){S.ms=[];render()}
+ else if(a==='start'){start();window.scrollTo(0,0)}
+ else if(a==='redo'){S.started=false;S.ms.forEach(m=>{m.sa='';m.sb='';m.k='';m.err=''});render()}
+ 
+ else if(a==='un'){const m=M(b.closest('.mc').dataset.mid);m.sa='';m.sb='';m.k='';m.err='';render()}});
+document.addEventListener('change',e=>{if(e.target.matches('.mc input[data-side]'))return setScore(e.target);if(e.target.matches('.mn')){const m=M(e.target.dataset.mid);const v=e.target.value.trim();m.auto=!v||/^Cruce \d+$/.test(v);m.name=v||'Cruce';render()}});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&e.target.id==='pn'){e.preventDefault();addPart()}
+ else if(e.key==='Enter'&&e.target.matches('.mc input[data-side]'))e.target.blur();
+ else if((e.key==='Enter'||e.key===' ')&&e.target.matches('.chip')){e.preventDefault();e.target.click()}});
+document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('.chip');if(c){drag=c.dataset.k;e.dataTransfer.setData('text/plain',drag)}});
+document.addEventListener('dragover',e=>{const d=e.target.closest('[data-drop]');if(d&&drag){e.preventDefault();document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));d.classList.add('over')}});
+document.addEventListener('drop',e=>{const d=e.target.closest('[data-drop]');if(d&&drag){e.preventDefault();put(drag,d.dataset.drop);drag=null;sel=[];render()}});
+document.addEventListener('dragend',()=>{drag=null;document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))});
+if(S.name==='Mi campeonato')S.name='Cuadro de eliminatorias';$('#tt').value=S.name;$('#tt').addEventListener('input',e=>{S.name=e.target.value;save()});
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(e=>console.error('No se pudo registrar el service worker:',e));
+</script></body></html>
